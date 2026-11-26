@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PBS - Siège Cinéma Connecté</title>
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #dbe2ea;
+    --line: #94a3b8;
+    --primary: #1e293b;
+    --on-primary: #ffffff;
+    --accent: #2563eb;
+    --hover: #eef2f7;
+    --shadow: 0 1px 3px rgba(15, 23, 42, .08);
+    --b-haute-bg: #fef3c7;   --b-haute-fg: #92400e;
+    --b-moy-bg: #e0f2fe;     --b-moy-fg: #075985;
+    --b-basse-bg: #f3e8ff;   --b-basse-fg: #6b21a8;
+    --b-hard-bg: #fee2e2;    --b-hard-fg: #991b1b;
+    --b-soft-bg: #dcfce7;    --b-soft-fg: #166534;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1220; --card: #131c2e; --text: #e8edf5; --muted: #94a3b8;
+      --border: #25324a; --line: #4b5b78; --primary: #0f172a; --on-primary: #e8edf5;
+      --accent: #60a5fa; --hover: #1a2640; --shadow: 0 1px 3px rgba(0,0,0,.4);
+      --b-haute-bg: #4a3410; --b-haute-fg: #fcd34d;
+      --b-moy-bg: #12384f;   --b-moy-fg: #7dd3fc;
+      --b-basse-bg: #3b2457; --b-basse-fg: #d8b4fe;
+      --b-hard-bg: #4c1d1d;  --b-hard-fg: #fca5a5;
+      --b-soft-bg: #123524;  --b-soft-fg: #86efac;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1220; --card: #131c2e; --text: #e8edf5; --muted: #94a3b8;
+    --border: #25324a; --line: #4b5b78; --primary: #0f172a; --on-primary: #e8edf5;
+    --accent: #60a5fa; --hover: #1a2640; --shadow: 0 1px 3px rgba(0,0,0,.4);
+    --b-haute-bg: #4a3410; --b-haute-fg: #fcd34d;
+    --b-moy-bg: #12384f;   --b-moy-fg: #7dd3fc;
+    --b-basse-bg: #3b2457; --b-basse-fg: #d8b4fe;
+    --b-hard-bg: #4c1d1d;  --b-hard-fg: #fca5a5;
+    --b-soft-bg: #123524;  --b-soft-fg: #86efac;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0; padding: 24px 20px 40px;
+    background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.45;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 22px; }
+  h1 { margin: 0 0 4px; font-size: 1.7rem; }
+  .subtitle { margin: 0; color: var(--muted); }
+
+  .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .tab-btn {
+    padding: 9px 18px; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--card); color: var(--muted); font: inherit; font-weight: 600; cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .tab-btn:hover { background: var(--hover); color: var(--text); }
+  .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Badges */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+  .prio-haute   { background: var(--b-haute-bg); color: var(--b-haute-fg); }
+  .prio-moyenne { background: var(--b-moy-bg);   color: var(--b-moy-fg); }
+  .prio-basse   { background: var(--b-basse-bg); color: var(--b-basse-fg); }
+  .appr-h { background: var(--b-hard-bg); color: var(--b-hard-fg); }
+  .appr-a { background: var(--b-soft-bg); color: var(--b-soft-fg); }
+  .pts { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .74rem; font-weight: 700;
+         background: var(--hover); color: var(--text); border: 1px solid var(--border); }
+
+  /* Barre d'infos + légende */
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin: 0 0 16px; color: var(--muted); font-size: .86rem; }
+  .toolbar span { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* Panneau de détail */
+  .detail {
+    background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+    border-radius: 10px; padding: 14px 18px; margin: 0 auto 18px; max-width: 920px; box-shadow: var(--shadow);
+    min-height: 82px;
+  }
+  .detail .d-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .detail .d-id { font-weight: 800; color: var(--lot, var(--accent)); }
+  .detail .d-title { font-weight: 700; }
+  .detail .d-story { margin: 0; }
+  .detail .d-hint { margin: 0; color: var(--muted); }
+
+  /* ARBRE PBS */
+  .tree-scroll { overflow-x: auto; padding: 6px 2px 14px; }
+  .tree { display: flex; align-items: center; min-width: max-content; }
+
+  .root {
+    position: relative; margin-right: 48px; padding: 18px 22px; width: 190px; text-align: center;
+    background: var(--primary); color: var(--on-primary); border-radius: 12px; box-shadow: var(--shadow);
+  }
+  .root b { display: block; font-size: 1.05rem; }
+  .root small { opacity: .75; }
+  .root::after { content: ""; position: absolute; left: 100%; top: 50%; width: 48px; height: 2px; background: var(--line); }
+
+  .branches { display: flex; flex-direction: column; }
+  .branch { position: relative; display: flex; align-items: center; padding: 12px 0 12px 48px; }
+  .branch::before { content: ""; position: absolute; left: 0; top: 50%; width: 48px; height: 2px; background: var(--line); }
+  .branch::after  { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  .branch:first-child::after { top: 50%; }
+  .branch:last-child::after  { bottom: 50%; }
+  .branch:only-child::after  { display: none; }
+
+  .lot {
+    position: relative; width: 210px; margin-right: 48px; padding: 14px 16px;
+    background: var(--lot); color: #fff; border-radius: 12px; box-shadow: var(--shadow);
+  }
+  .lot::after { content: ""; position: absolute; left: 100%; top: 50%; width: 48px; height: 2px; background: var(--line); }
+  .lot-kicker { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  .lot-name { font-weight: 700; font-size: 1.02rem; margin: 2px 0 6px; }
+  .lot-meta { font-size: .8rem; opacity: .9; }
+
+  .leaves { display: flex; flex-direction: column; }
+  .leaf-wrap { position: relative; padding: 5px 0 5px 40px; }
+  .leaf-wrap::before { content: ""; position: absolute; left: 0; top: 50%; width: 40px; height: 2px; background: var(--line); }
+  .leaf-wrap::after  { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  .leaf-wrap:first-child::after { top: 50%; }
+  .leaf-wrap:last-child::after  { bottom: 50%; }
+  .leaf-wrap:only-child::after  { display: none; }
+
+  .leaf {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 290px; text-align: left;
+    padding: 10px 12px; font: inherit; color: var(--text); cursor: pointer;
+    background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--lot);
+    border-radius: 8px; box-shadow: var(--shadow); transition: transform .12s, box-shadow .12s, background .12s;
+  }
+  .leaf:hover { background: var(--hover); transform: translateX(2px); }
+  .leaf[aria-pressed="true"] { outline: 2px solid var(--lot); outline-offset: 1px; }
+  .leaf-id { font-size: .78rem; font-weight: 800; color: var(--lot); }
+  .leaf-title { font-weight: 600; font-size: .93rem; }
+  .leaf-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Tableaux */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--card); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  th, td { padding: 11px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+  th { background: var(--primary); color: var(--on-primary); font-size: .85rem; position: sticky; top: 0; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--hover); }
+  td.center, th.center { text-align: center; }
+  .lot-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: var(--lot); }
+  tfoot td { font-weight: 700; background: var(--hover); }
+
+  .section-title { margin: 28px 0 10px; font-size: 1.15rem; }
+  .section-title:first-child { margin-top: 0; }
+  .section-sub { margin: -4px 0 12px; color: var(--muted); font-size: .88rem; }
+  .task { font-weight: 600; }
+
+  .grp td { background: var(--hover); border-top: 3px solid var(--lot); }
+  .bar { display: inline-block; width: 90px; height: 8px; border-radius: 4px; background: var(--b-hard-bg); vertical-align: middle; margin-right: 8px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--b-soft-fg); }
+  .tl { margin: 0; padding-left: 16px; } .tl li { margin: 2px 0; }
+  .mini { min-width: 600px; margin-top: 10px; }
+  .mini th, .mini td { padding: 6px 8px; font-size: .84rem; }
+  .mini th { background: var(--hover); color: var(--text); position: static; }
+
+  /* Mobile : arbre empilé */
+  @media (max-width: 860px) {
+    body { padding: 18px 12px 32px; }
+    .tree-scroll { overflow: visible; }
+    .tree { display: block; min-width: 0; }
+    .root { width: auto; margin: 0 0 14px; }
+    .root::after, .branch::before, .branch::after, .lot::after { display: none; }
+    .branch { display: block; padding: 0 0 18px; }
+    .lot { width: auto; margin: 0 0 6px; }
+    .leaf-wrap { padding: 4px 0 4px 26px; }
+    .leaf-wrap::before { left: 8px; width: 18px; }
+    .leaf-wrap::after  { left: 8px; }
+    .leaf-wrap:first-child::after { top: 0; }
+    .leaf { width: 100%; }
+    .leaf:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Product Breakdown Structure (PBS)</h1>
+    <p class="subtitle">Projet : Siège Cinéma Connecté &amp; Fauteuil Intelligent</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="sch-tab">Vue schématique PBS</button>
+    <button class="tab-btn" data-tab="hybrid-tab">Matrice d'hybridation</button>
+    <button class="tab-btn" data-tab="backlog-tab">Backlog complet</button>
+  </div>
+
+  <!-- ONGLET 1 : PBS -->
+  <div id="sch-tab" class="tab-content active">
+    <div class="toolbar" id="legend"></div>
+    <div class="detail" id="detail"></div>
+    <div class="tree-scroll"><div class="tree" id="tree"></div></div>
+  </div>
+
+  <!-- ONGLET 2 : HYBRIDATION -->
+  <div id="hybrid-tab" class="tab-content">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Identifiant</th><th>Intitulé / Fonctionnalité</th><th>Approche projet</th><th>Justification d'hybridation</th>
+        </tr></thead>
+        <tbody id="hybrid-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ONGLET 3 : BACKLOG -->
+  <div id="backlog-tab" class="tab-content">
+    <h2 class="section-title">Backlog initial</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Lot fonctionnel</th><th>Identifiant</th><th>Description de l'histoire utilisateur</th>
+          <th class="center">Priorité</th><th class="center">Complexité estimée</th>
+        </tr></thead>
+        <tbody id="backlog-body"></tbody>
+        <tfoot><tr><td colspan="4">Total</td><td class="center" id="total-pts"></td></tr></tfoot>
+      </table>
+    </div>
+
+    <h2 class="section-title">Extension du backlog : tâches à réaliser</h2>
+    <p class="section-sub">Second extrait du backlog, avec la colonne « Tâche à réaliser ».</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Lot fonctionnel</th><th>Identifiant</th><th>Description de l'histoire utilisateur</th>
+          <th>Tâche à réaliser</th><th class="center">Priorité</th><th class="center">Complexité</th>
+        </tr></thead>
+        <tbody id="tasks-body"></tbody>
+        <tfoot><tr><td colspan="5">Total</td><td class="center" id="tasks-pts"></td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const LOTS = [
+  { id: 1, nom: "Audio et Confort", color: "#2563eb" },
+  { id: 2, nom: "Interface et Navigation", color: "#db2777" },
+  { id: 3, nom: "Services et Commandes", color: "#0d9488" },
+  { id: 4, nom: "Exploitation et Sécurité", color: "#d97706" }
+];
+const R = { C: "Concepteur-développeur", T: "Tech Lead", D: "Développeur", A: "Analyste", U: "UX/UI Designer", S: "Scrum Master" };
+const US = [
+["1.1","Annulation active du bruit","En tant que spectateur, je veux pouvoir activer le système d'annulation active de bruit afin d'être isolé des bruits ambiants de la salle."],
+["1.2","Réglage du volume directionnel","En tant que spectateur, je veux pouvoir régler le volume du système directionnel afin d'adapter le son à ma sensibilité auditive."],
+["1.3","Langues & audiodescription","En tant que spectateur, je veux pouvoir choisir la langue ou activer l'audiodescription afin de suivre le film dans des conditions adaptées."],
+["1.4","Bulle sonore partagée","En tant que spectateur, je veux pouvoir lier les paramètres de mon siège à celui de mon voisin afin de profiter d'une bulle sonore commune."],
+["1.5","Infrastructure de base","En tant que développeur, je veux configurer l'infrastructure de base afin de faire fonctionner les fonctionnalités audio du fauteuil."],
+["2.1","Interface en mode sombre","En tant que spectateur, je veux utiliser une interface en mode sombre sur l'écran de l'accoudoir afin de ne pas éblouir les autres personnes dans la salle."],
+["2.2","Réglages son en un clic","En tant que spectateur, je veux accéder aux réglages principaux du son en un seul clic depuis l'écran d'accueil afin de ne pas quitter le film des yeux trop longtemps."],
+["2.3","Maquette du produit final","En tant que membre de l'équipe projet, je veux réaliser une maquette du produit final afin de garantir une navigation fluide et ergonomique."],
+["2.4","Validation & déploiement V1","En tant que testeur, je veux valider et déployer la première version de l'application afin de la rendre utilisable en conditions réelles."],
+["3.1","Commande de restauration","En tant que spectateur, je veux pouvoir commander des boissons et du pop-corn depuis l'écran afin de consommer sans rater une scène du film."],
+["3.2","Sous-titres sur accoudoir","En tant que spectateur, je veux pouvoir activer les sous-titres sur l'écran de l'accoudoir afin de rendre le film accessible en cas de malentendance."],
+["3.3","Export des données émotionnelles","En tant que spectateur, je veux pouvoir transférer mes données émotionnelles sur mon téléphone afin de partager mon expérience sur mes réseaux sociaux."],
+["3.4","Bandes-annonces personnalisées","En tant que spectateur, je veux voir des bandes-annonces personnalisées sur mon écran d'accoudoir afin de découvrir des films qui me plairont."],
+["3.5","Paiement sécurisé","En tant que spectateur, je veux utiliser un système de paiement sécurisé et authentifié afin de protéger mes données bancaires lors des commandes."],
+["4.1","Alerte médicale automatique","En tant qu'agent de sécurité, je veux pouvoir recevoir une alerte médicale automatique sur une tablette afin de secourir un spectateur dont les constantes sont critiques."],
+["4.2","Alertes de défaillances","En tant que technicien de maintenance, je veux recevoir des alertes automatiques sur les défaillances matérielles ou logicielles d'un fauteuil afin de le réparer ou de le désactiver avant la séance suivante."],
+["4.3","Courbe d'attention globale","En tant que studio de production, je veux pouvoir consulter la courbe d'attention globale de la salle afin d'évaluer l'efficacité narrative des différentes scènes du film."],
+["4.4","Ventilation / chauffage par zones","En tant qu'exploitant, je veux que le système ajuste la ventilation et le chauffage par zones en fonction de l'occupation réelle des sièges afin de réduire ma facture énergétique."],
+["4.5","Tarification dynamique","En tant que plateforme de billetterie, je veux appliquer une tarification dynamique en fonction de la demande et de l'emplacement des fauteuils afin d'optimiser les revenus du cinéma."],
+["4.6","Conformité des données & outils de gestion","En tant que responsable de la sécurité, je veux garantir la conformité du traitement des données sensibles et déployer les outils de gestion pour le personnel."]
+];
+// us, tâche, approche (A/P), personnel, jours, prix/jour, sprint
+const T = [
+["1.1","Programmer l'algorithme d'inversion de phase.","A","C",3,180,1],
+["1.1","Connecter les micros d'ambiance.","P","T",1,250,1],
+["1.1","Créer le bouton d'activation sur l'interface.","A","D",1,150,1],
+["1.2","Configurer les capteurs de positionnement.","P","T",1,250,1],
+["1.2","Développer la jauge de volume.","A","D",1,150,1],
+["1.2","Tester la calibration sonore individuelle.","A","A",1,180,1],
+["1.3","Structurer la base de données des pistes audio.","P","T",2,250,2],
+["1.3","Développer le menu de sélection.","A","D",1,150,2],
+["1.3","Synchroniser le flux avec le serveur local.","P","C",2,180,2],
+["1.4","Développer le protocole de liaison sans fil entre deux sièges.","P","C",5,180,2],
+["1.4","Créer l'interface d'acceptation de la demande d'appairage.","A","D",3,150,2],
+["1.5","Configurer les serveurs cloud.","P","T",4,250,1],
+["1.5","Créer les bases de données principales.","P","T",3,250,1],
+["1.5","Mettre en place les environnements de développement.","P","T",3,500,1],
+["2.1","Définir la palette de couleurs adaptées à l'obscurité.","A","U",1,200,1],
+["2.1","Appliquer ce thème graphique à toutes les vues de l'application.","A","D",2,150,1],
+["2.2","Dessiner les icônes de raccourcis essentiels.","A","U",2,200,1],
+["2.2","Programmer l'affichage persistant en surimpression de l'interface.","A","D",3,150,1],
+["2.3","Analyser les parcours utilisateurs.","A","A+U",3,380,1],
+["2.3","Créer les prototypes interactifs complets sur un logiciel de design.","A","U",5,200,1],
+["2.4","Écrire et exécuter les tests unitaires des modules.","P","D",3,150,4],
+["2.4","Déployer l'infrastructure sur les serveurs de production du cinéma.","P","T",2,250,4],
+["3.1","Créer le catalogue numérique des produits.","A","D",2,150,3],
+["3.1","Développer le panier d'achat.","A","D",3,150,3],
+["3.1","Interfacer l'application avec le système de caisse du cinéma.","P","T+C",3,430,3],
+["3.2","Intégrer le flux textuel des sous-titres.","P","C",3,180,4],
+["3.2","Adapter dynamiquement la taille de la police à l'écran tactile.","A","D",2,150,4],
+["3.3","Développer une interface de programmation pour le transfert local.","P","T+C",3,430,2],
+["3.3","Créer le module de génération visuelle du graphique émotionnel.","A","D",2,150,2],
+["3.4","Coder le moteur de recommandation prédictif.","A","C+A",8,380,2],
+["3.4","Connecter le lecteur vidéo à la base de données des distributeurs.","P","T",5,250,2],
+["3.5","Développer le système de connexion et d'authentification.","P","C+T",4,180,3],
+["3.5","Intégrer la passerelle de paiement sécurisée.","P","T",4,250,3],
+["4.1","Programmer les seuils critiques de rythme cardiaque.","A","A+C",5,380,4],
+["4.1","Développer l'application de réception sécurisée pour le personnel.","A","D",8,150,4],
+["4.2","Écrire les scripts de diagnostic matériel continus.","P","C",5,180,4],
+["4.2","Développer le tableau de bord de maintenance centralisé.","A","D",3,150,4],
+["4.3","Mettre en place le système d'anonymisation des données physiologiques.","P","C+T",5,430,4],
+["4.3","Créer l'interface de visualisation analytique pour les partenaires.","A","D",8,150,4],
+["4.4","Interfacer les capteurs de présence physiques avec le réseau domotique.","P","T",5,250,4],
+["4.4","Cartographier les zones thermiques indépendantes de la salle.","P","A+C",3,380,4],
+["4.5","Développer l'algorithme de variation des prix en temps réel.","A","C+A",8,380,3],
+["4.5","Interfacer le système avec le logiciel de vente de billets existant.","P","T+C",5,430,3],
+["4.6","Mettre en place le chiffrement des données de santé.","P","T",8,250,4],
+["4.6","Publier les applications de gestion sur les magasins virtuels.","P","S+T",2,500,4]
+];
+
+const E = n => n.toLocaleString("fr-FR") + " €";
+const sum = (a, f) => a.reduce((n, x) => n + f(x), 0);
+const apprBadge = a => a === "A" ? '<span class="badge appr-a">Agile</span>'
+  : a === "P" ? '<span class="badge appr-h">Prédictif</span>' : '<span class="badge prio-moyenne">Hybride</span>';
+
+const ALL = US.map(([id, titre, story]) => {
+  const tasks = T.filter(t => t[0] === id).map(([, nom, a, p, j, pr, s]) =>
+    ({ nom, a, p: p.split("+").map(k => R[k]).join(", "), j, pr, s, tot: j * pr }));
+  const hasA = tasks.some(t => t.a === "A"), hasP = tasks.some(t => t.a === "P");
+  const sp = tasks.map(t => t.s), lo = Math.min(...sp), hi = Math.max(...sp);
+  return { id, titre, story, lot: LOTS[+id[0] - 1], tasks, cost: sum(tasks, t => t.tot), jours: sum(tasks, t => t.j),
+           appr: hasA && hasP ? "M" : hasA ? "A" : "P", spr: "S" + lo + (hi > lo ? "–" + hi : "") };
+});
+const TASKS = ALL.flatMap(u => u.tasks.map(t => ({ ...t, u })));
+const totalCost = sum(ALL, u => u.cost), totalDays = sum(ALL, u => u.jours);
+
+// --- Légende
+document.getElementById("legend").innerHTML =
+  `<span><b>${ALL.length}</b> US · <b>${TASKS.length}</b> tâches · <b>${totalDays}</b> jours · <b>${E(totalCost)}</b></span>` +
+  `<span>${apprBadge("A")} ${apprBadge("P")} ${apprBadge("M")} <small>(Hybride = tâches agiles et prédictives)</small></span>`;
+
+// --- Arbre PBS
+document.getElementById("tree").innerHTML =
+  `<div class="root"><b>Siège Cinéma Connecté</b><small>${LOTS.length} lots · ${ALL.length} US</small></div><div class="branches">` +
+  LOTS.map(l => {
+    const us = ALL.filter(u => u.lot === l);
+    return `<div class="branch" style="--lot:${l.color}">
+      <div class="lot"><div class="lot-kicker">Lot ${l.id}</div><div class="lot-name">${l.nom}</div>
+        <div class="lot-meta">${us.length} US · ${E(sum(us, u => u.cost))}</div></div>
+      <div class="leaves">` + us.map(u => `
+        <div class="leaf-wrap"><button class="leaf" data-id="${u.id}" aria-pressed="false">
+          <span class="leaf-id">US ${u.id}</span><span class="leaf-title">${u.titre}</span>
+          <span class="leaf-badges">${apprBadge(u.appr)}<span class="pts">${E(u.cost)}</span><span class="pts">${u.spr}</span></span>
+        </button></div>`).join("") + `</div></div>`;
+  }).join("") + `</div>`;
+
+// --- Panneau de détail
+const detail = document.getElementById("detail");
+const showHint = () => {
+  detail.style.removeProperty("border-left-color");
+  detail.innerHTML = '<p class="d-hint">Cliquez sur une user story de l\'arbre pour afficher son énoncé et ses tâches.</p>';
+};
+const showUS = id => {
+  const u = ALL.find(x => x.id === id);
+  detail.style.borderLeftColor = u.lot.color;
+  detail.style.setProperty("--lot", u.lot.color);
+  detail.innerHTML =
+    `<div class="d-head"><span class="d-id">US ${u.id}</span><span class="d-title">${u.titre}</span>${apprBadge(u.appr)}` +
+    `<span class="pts">${u.jours} j</span><span class="pts">${E(u.cost)}</span></div><p class="d-story">${u.story}</p>` +
+    `<div style="overflow-x:auto"><table class="mini"><thead><tr><th>Tâche</th><th>Approche</th><th>Personnel</th><th>Jours</th><th>Total</th><th>Sprint</th></tr></thead><tbody>` +
+    u.tasks.map(t => `<tr><td>${t.nom}</td><td>${apprBadge(t.a)}</td><td>${t.p}</td><td>${t.j}</td><td>${E(t.tot)}</td><td>S${t.s}</td></tr>`).join("") +
+    `</tbody></table></div>`;
+};
+showHint();
+document.getElementById("tree").addEventListener("click", e => {
+  const btn = e.target.closest(".leaf");
+  if (!btn) return;
+  const already = btn.getAttribute("aria-pressed") === "true";
+  document.querySelectorAll(".leaf").forEach(b => b.setAttribute("aria-pressed", "false"));
+  if (already) { showHint(); return; }
+  btn.setAttribute("aria-pressed", "true");
+  showUS(btn.dataset.id);
+});
+
+// --- Matrice d'hybridation (par tâche)
+const cell = ts => `${ts.length} tâche${ts.length > 1 ? "s" : ""} · ${E(sum(ts, t => t.tot))}`;
+const lotRows = LOTS.map(l => {
+  const ts = TASKS.filter(t => t.u.lot === l), a = ts.filter(t => t.a === "A"), p = ts.filter(t => t.a === "P");
+  const pct = Math.round(100 * sum(a, t => t.tot) / sum(ts, t => t.tot));
+  return `<tr style="--lot:${l.color}"><td><span class="lot-dot"></span>Lot ${l.id} ${l.nom}</td><td>${cell(a)}</td><td>${cell(p)}</td>
+    <td><span class="bar"><i style="width:${pct}%"></i></span>${pct} % agile</td></tr>`;
+}).join("");
+const tA = TASKS.filter(t => t.a === "A"), tP = TASKS.filter(t => t.a === "P");
+document.getElementById("hybrid-tab").innerHTML =
+  `<h2 class="section-title">Répartition par lot (en coût)</h2><div class="table-wrap"><table><thead><tr><th>Lot</th><th>Agile</th><th>Prédictif</th><th>Part agile</th></tr></thead><tbody>${lotRows}</tbody>
+   <tfoot><tr><td>Total</td><td>${cell(tA)}</td><td>${cell(tP)}</td><td>${Math.round(100 * sum(tA, t => t.tot) / totalCost)} % agile</td></tr></tfoot></table></div>` +
+  `<h2 class="section-title">Approche par user story</h2><div class="table-wrap"><table><thead><tr><th>US</th><th>Intitulé</th><th>Tâches agiles</th><th>Tâches prédictives</th></tr></thead><tbody>` +
+  ALL.map(u => {
+    const li = a => { const ts = u.tasks.filter(t => t.a === a); return ts.length ? `<ul class="tl">${ts.map(t => `<li>${t.nom}</li>`).join("")}</ul>` : "–"; };
+    return `<tr style="--lot:${u.lot.color}"><td><span class="lot-dot"></span><b>US ${u.id}</b></td><td>${u.titre}</td><td>${li("A")}</td><td>${li("P")}</td></tr>`;
+  }).join("") + `</tbody></table></div>`;
+
+// --- Backlog complet
+document.getElementById("backlog-tab").innerHTML =
+  `<div class="table-wrap"><table style="min-width:900px"><thead><tr><th>Tâche à réaliser</th><th>Approche</th><th>Personnel nécessaire</th>
+   <th class="center">Jours</th><th class="center">Prix / jour</th><th class="center">Total</th><th class="center">Sprint</th></tr></thead><tbody>` +
+  ALL.map(u => `<tr class="grp" style="--lot:${u.lot.color}"><td colspan="7"><span class="lot-dot"></span><b>Lot ${u.lot.id} ${u.lot.nom} · US ${u.id}</b><br>${u.story}</td></tr>` +
+    u.tasks.map(t => `<tr style="--lot:${u.lot.color}"><td>${t.nom}</td><td>${apprBadge(t.a)}</td><td>${t.p}</td><td class="center">${t.j}</td>
+      <td class="center">${E(t.pr)}</td><td class="center">${E(t.tot)}</td><td class="center">Sprint ${t.s}</td></tr>`).join("")).join("") +
+  `</tbody><tfoot><tr><td colspan="3">Total (somme des lignes)</td><td class="center">${totalDays}</td><td></td><td class="center">${E(totalCost)}</td><td></td></tr></tfoot></table></div>`;
+
+// --- Onglets
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+    document.getElementById(btn.dataset.tab).classList.add("active");
+    btn.classList.add("active");
+  });
+});
+</script>
+</body>
+</html>
